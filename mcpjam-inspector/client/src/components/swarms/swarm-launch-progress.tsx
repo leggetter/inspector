@@ -254,7 +254,7 @@ export function SwarmPendingLaunchRow({ row }: { row: SwarmLaunchRow }) {
   const labels = {
     queued: "Queued",
     starting: "Starting",
-    failed: "Couldn't start",
+    failed: "Failed",
     not_started: "Not started",
   };
   const tones = {
@@ -285,7 +285,9 @@ export function SwarmPendingLaunchRow({ row }: { row: SwarmLaunchRow }) {
           {labels[row.status]}
         </Badge>
         {row.status === "failed" && !row.error && (
-          <p className="text-muted-foreground">Review the launch details before trying again.</p>
+          <p className="text-muted-foreground">
+            Couldn't start this goal. Review the launch details before trying again.
+          </p>
         )}
         {row.error && <p className="break-words text-muted-foreground">{row.error}</p>}
       </div>
