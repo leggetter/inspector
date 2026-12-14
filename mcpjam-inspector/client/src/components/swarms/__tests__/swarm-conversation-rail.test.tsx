@@ -25,7 +25,7 @@ describe("SwarmConversationRail", () => {
     { outcome: "succeeded", label: "Finished", tone: "bg-muted" },
     { outcome: "failed", label: "Execution failed", tone: "bg-destructive/15" },
     { outcome: "rate_limited", label: "Rate limited", tone: "bg-warning/25" },
-    { outcome: "failed", errorCode: "canceled", label: "Canceled", tone: "bg-muted" },
+    { outcome: "failed", errorCode: "canceled", label: "Canceled", tone: "bg-destructive/15" },
     { outcome: "failed", errorCode: "stale_runner", label: "Stopped", tone: "bg-muted" },
   ])("shows $label as execution state", ({ outcome, errorCode, label, tone }) => {
     render(
@@ -40,6 +40,25 @@ describe("SwarmConversationRail", () => {
     expect(screen.getByText("Weekend traveler")).toBeInTheDocument();
     expect(screen.getByText("Claude")).toBeInTheDocument();
     expect(screen.getByText("Sonnet").closest("[data-slot=badge]")).toBeInTheDocument();
+  });
+
+  it("uses a red badge when grading fails after execution finishes", () => {
+    const verdict = deriveSwarmSessionVerdict({
+      attempt: { status: "succeeded" }, hasTranscript: true,
+      rubric: [], criteria: null,
+      goalScore: { status: "failed" },
+      judge: { automatic: true, role: "advisory" },
+      grading: { state: "settled" },
+    });
+    render(
+      <SwarmConversationRail
+        slot={{ ...slot, view: { outcome: "succeeded", verdict } }}
+        column={{ label: "Claude" }}
+        hostLabel="Claude" selected={false} onSelect={() => {}}
+      />,
+    );
+    expect(screen.getByText("Grading failed")).toHaveClass("bg-destructive/15");
+    expect(screen.getByRole("button")).toHaveAccessibleName(/Finished.*Grading failed/);
   });
 
   it("keeps a missed goal separate from finished execution and opens the selected conversation", async () => {

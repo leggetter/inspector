@@ -10,20 +10,22 @@ export const conversationRailClass =
 
 // Blend each status color toward the reading foreground to keep small labels
 // legible on the tint in both inspected themes.
+const failureTone = "border-destructive/30 bg-destructive/15 text-[color:color-mix(in_oklab,var(--destructive)_45%,var(--card-foreground))]";
+
 export const swarmRunStatusTone = {
   pending: "border-pending/30 bg-pending/15 text-[color:color-mix(in_oklab,var(--pending)_45%,var(--card-foreground))]",
   running: "border-info/30 bg-info/15 text-[color:color-mix(in_oklab,var(--info)_45%,var(--card-foreground))]",
   succeeded: "border-border bg-muted text-card-foreground",
-  failed: "border-destructive/30 bg-destructive/15 text-[color:color-mix(in_oklab,var(--destructive)_45%,var(--card-foreground))]",
+  failed: failureTone,
   rate_limited: "border-warning/40 bg-warning/25 text-[color:color-mix(in_oklab,var(--warning)_45%,var(--card-foreground))]",
-  canceled: "border-border bg-muted text-card-foreground",
+  canceled: failureTone,
   stopped: "border-border bg-muted text-card-foreground",
 };
 
 const gradeTone: Readonly<Partial<Record<string, string>>> = {
   "Goal met": "border-success/30 bg-success/15 text-[color:color-mix(in_oklab,var(--success)_45%,var(--card-foreground))]",
   "Goal not met": swarmRunStatusTone.rate_limited,
-  "Grading failed": swarmRunStatusTone.rate_limited,
+  "Grading failed": swarmRunStatusTone.failed,
   "Grading unavailable": swarmRunStatusTone.succeeded,
   Inconclusive: swarmRunStatusTone.rate_limited,
   Grading: swarmRunStatusTone.running,
