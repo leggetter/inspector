@@ -23,6 +23,7 @@ export function SwarmRunConversations({
   projectId,
   organizationId,
   view,
+  showEmpty,
   personas,
   hosts,
   runs,
@@ -30,6 +31,7 @@ export function SwarmRunConversations({
   onOpenSession,
 }: {
   view: SwarmRunView;
+  showEmpty: boolean;
   personas: readonly SwarmPersonaIdentity[];
 } & Pick<
   ComponentProps<typeof NewSwarmRunningStep>,
@@ -56,6 +58,8 @@ export function SwarmRunConversations({
     [pendingGoalIds, projectId],
   );
   const goalDetails: Record<string, GoalIdentity | Error | null | undefined> = useQueries(queries);
+  if (!showEmpty && runs.length === 0 && goals.length === 0) return null;
+
   const launchRows = goals.map(({ goal, run }, index): SwarmLaunchRow => {
     const result = goalDetails[goal.goalId];
     const detail = result instanceof Error ? null : result;

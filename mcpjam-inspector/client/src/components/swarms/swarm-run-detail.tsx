@@ -621,11 +621,12 @@ export function SwarmRunDetail({
         {(tab === "run" || tab === "findings") && scope.rowsMissing ? (
           <SwarmRunWindowNotice className="mx-3 mt-4 shrink-0 sm:mx-8" />
         ) : null}
-        {tab === "run" && projectId && (!rowTabsEmpty || view.launch?.goals.length) ? (
+        {tab === "run" && projectId ? (
           <SwarmRunConversations
             organizationId={organizationId}
             projectId={projectId}
             view={view}
+            showEmpty={!rowTabsEmpty}
             personas={personas}
             runs={launchedRuns}
             hosts={hosts}

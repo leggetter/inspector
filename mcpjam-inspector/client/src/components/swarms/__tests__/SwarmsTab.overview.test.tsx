@@ -1835,6 +1835,34 @@ describe("Swarm run page and Overview — read from the server", () => {
     expect(screen.queryByTestId("swarm-launch-notice")).toBeNull();
   });
 
+  it.each([false, true])(
+    "shows the history notice for a run outside the overview window (unstarted goal: %s)",
+    async (hasUnstartedGoal) => {
+      const launch = stoppedLaunch({
+        state: hasUnstartedGoal ? "partial" : "launched",
+        canResume: false,
+      });
+      if (!hasUnstartedGoal) {
+        launch.goals = launch.goals.filter(({ status }) => status === "started");
+      }
+      overviewData = { ...overview, runs: [] };
+      swarmRunOverride = (id) => swarmRunViewOf(overview.runs, id, {
+        launch,
+        state: hasUnstartedGoal ? "issues" : "complete",
+      });
+      window.history.replaceState({}, "", "/swarms/sr_wave?tab=run");
+      renderTab("sr_wave");
+
+      expect(await screen.findByTestId("swarm-run-window-notice")).toBeVisible();
+      expect(screen.queryByText(/Waiting for client targets/)).toBeNull();
+      if (hasUnstartedGoal) {
+        expect(screen.getByRole("region", { name: "Planned journey-3" })).toBeVisible();
+      } else {
+        expect(screen.queryByTestId("new-swarm-running-step")).toBeNull();
+      }
+    },
+  );
+
   it("still opens a swarm run by the id of one of its goal runs", async () => {
     // A link from before swarm run ids names a goal run; the server answers
     // with the swarm run it belongs to.
