@@ -90,7 +90,7 @@ export function SwarmConversationRail({
             avatarPalette: slot.avatarPalette,
           }}
         />
-        <Badge variant="outline" className="h-6 min-w-0 max-w-full gap-1 rounded-full font-normal">
+        <Badge variant="outline" className="h-6 min-w-0 max-w-full gap-1 rounded-full bg-popover font-normal text-popover-foreground">
           <JourneyHostLogoMark label={hostLabel} />
           <span className="truncate">{clientLabel}</span>
         </Badge>
