@@ -1076,6 +1076,26 @@ describe("NewSwarmRunningStep — session stream pane", () => {
     },
   );
 
+  it("counts a fully canceled goal as canceled", async () => {
+    runQueryState.run = {
+      ...runFixture,
+      status: "failed",
+      cancelRequested: true,
+      summary: { total: 3, succeeded: 0, failed: 3, rateLimited: 0 },
+      attempts: [0, 1, 2].map((sessionIdx) => ({
+        hostId: "host-1",
+        targetId: "environment:env-1",
+        sessionIdx,
+        chatSessionId: null,
+        status: "failed" as const,
+        errorCode: "canceled",
+        errorMessage: null,
+      })),
+    };
+    render(<NewSwarmRunningStep {...cancellationProps} />);
+    expect(await screen.findByText("3/3 canceled")).toBeVisible();
+  });
+
   it("excludes canceled failures from the account-limit breakdown", async () => {
     const failed = {
       ...runFixture,

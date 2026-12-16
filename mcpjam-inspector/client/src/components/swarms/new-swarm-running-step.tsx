@@ -1564,6 +1564,10 @@ export function NewSwarmRunningStep({
                 run && snapshots[run.runId] ? [snapshots[run.runId]] : []
               ));
               const showProgress = progressRows.length === rows.length;
+              const totalAttempts = progressRows.reduce((total, snap) => total + snap.summaryTotal, 0);
+              const finished = progressRows.reduce((total, snap) => total + snap.summaryDone, 0);
+              const canceled = progressRows.reduce((total, snap) => total +
+                snap.attempts.filter((attempt) => isCanceledSwarmAttempt(attempt.errorCode)).length, 0);
               return (
                 <section
                   key={goal}
@@ -1575,8 +1579,10 @@ export function NewSwarmRunningStep({
                     <h3 className="break-words text-sm font-semibold">{goal}</h3>
                     {showProgress && (
                       <span className="text-xs text-muted-foreground tabular-nums">
-                        {progressRows.reduce((done, snap) => done + snap.summaryDone, 0)}/
-                        {progressRows.reduce((total, snap) => total + snap.summaryTotal, 0)} finished
+                        {canceled === totalAttempts && canceled > 0
+                          ? `${canceled}/${totalAttempts} canceled`
+                          : `${finished - canceled}/${totalAttempts} finished`}
+                        {canceled > 0 && canceled < totalAttempts && ` · ${canceled} canceled`}
                       </span>
                     )}
                   </header>
