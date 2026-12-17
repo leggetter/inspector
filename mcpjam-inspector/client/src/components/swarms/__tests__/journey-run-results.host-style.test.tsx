@@ -143,6 +143,19 @@ describe("swarm transcript host resolution", () => {
     );
   });
 
+  it("keeps the live target mounted while the same session's pinned host loads", () => {
+    const { rerender } = render(<SwarmLiveStreamPane {...props} convexSession={null} />);
+    const transcript = screen.getByTestId("transcript");
+    sessionHost.mockReturnValue({ status: "loading" });
+    rerender(<SwarmLiveStreamPane {...props} />);
+    expect(screen.getByTestId("transcript")).toBe(transcript);
+    expect(transcript).toHaveAttribute("data-host-style", "chatgpt");
+
+    sessionHost.mockReturnValue({ status: "ready", snapshot: { hostStyle: "claude" } });
+    rerender(<SwarmLiveStreamPane {...props} />);
+    expect(transcript).toHaveAttribute("data-host-style", "claude");
+  });
+
   it("waits for a new selection's config instead of showing its target or the previous host", () => {
     const { rerender } = render(<SwarmLiveStreamPane {...props} />);
     sessionHost.mockReturnValue({ status: "loading" });

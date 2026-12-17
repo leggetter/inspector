@@ -1,11 +1,7 @@
 import { TranscriptEmptyState } from "@/components/chat-v2/transcript-empty-state";
 import type { SwarmSessionVerdict } from "@mcpjam/sdk/contract";
 import { useEffect, useMemo, useState } from "react";
-import { useConvexAuth } from "convex/react";
-import {
-  useHostSnapshotForHost,
-  useHostSnapshotForSession,
-} from "@/hooks/use-host-snapshot";
+import { useLiveSessionHost } from "./use-live-session-host";
 import { modelDefinitionForId } from "@/lib/model-definition-for-id";
 import { AlertTriangle, Info, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -417,13 +413,10 @@ export function SwarmLiveStreamPane({
   if (lastLive.id !== selectedId || lastLive.trace !== fallbackTrace) {
     setLastLive({ id: selectedId, trace: fallbackTrace });
   }
-  const { isAuthenticated } = useConvexAuth();
-  const sessionHost = useHostSnapshotForSession(convexSession?.id ?? null);
-  const targetHost = useHostSnapshotForHost(
-    convexSession ? null : (selection?.hostId ?? null),
-    isAuthenticated,
+  const resolvedHost = useLiveSessionHost(
+    selection,
+    convexSession?.id ?? null,
   );
-  const resolvedHost = convexSession ? sessionHost : targetHost;
 
   // The live SSE trace wins for the transcript — it is ahead of the persisted
   // blob while the run is going. But its browser artifacts are only the LIVE
