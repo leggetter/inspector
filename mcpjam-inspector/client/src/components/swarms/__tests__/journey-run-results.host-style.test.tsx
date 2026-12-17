@@ -96,6 +96,23 @@ describe("swarm transcript host resolution", () => {
     expect(viewer).toHaveBeenCalledWith(expect.objectContaining({ frame: "none", fillContent: true }));
   });
 
+  it("keeps the selected live transcript while the saved copy loads", () => {
+    const { rerender } = render(<SwarmLiveStreamPane {...props} />);
+    expect(screen.getByTestId("swarm-live-pane").querySelector(".animate-spin"))
+      .toHaveClass("motion-reduce:animate-none");
+    rerender(<SwarmLiveStreamPane {...props} fallbackTrace={null} runStatus="completed" />);
+    expect(screen.getByTestId("transcript")).toBeVisible();
+    rerender(
+      <SwarmLiveStreamPane
+        {...props}
+        fallbackTrace={null}
+        selection={{ ...props.selection, chatSessionId: "other" }}
+        convexSession={null}
+      />,
+    );
+    expect(screen.queryByTestId("transcript")).toBeNull();
+  });
+
   it("keeps transcript fetch failure distinct from streaming or an absent recording", () => {
     persisted.error = "Transcript download failed";
     render(<SwarmLiveStreamPane {...props} fallbackTrace={null} />);

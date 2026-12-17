@@ -363,7 +363,7 @@ export function SwarmLiveStreamPane({
   stream,
   convexSession,
   attempt,
-  fallbackTrace,
+  fallbackTrace: liveTrace,
   runStatus,
   onOpenCompleted,
   fillHeight = false,
@@ -407,6 +407,16 @@ export function SwarmLiveStreamPane({
   // Completed / late-open sessions: SSE buffer is gone — load the persisted
   // transcript blob the same way ShareUsageThreadDetail does.
   const persisted = usePersistedSessionTrace(convexSession?.id ?? null);
+  // The stream can close before the saved transcript is available.
+  const selectedId = selection?.chatSessionId;
+  const [lastLive, setLastLive] = useState({ id: selectedId, trace: liveTrace });
+  const waitingForSaved = !persisted.trace && !persisted.error && !liveTrace?.messages?.length;
+  const fallbackTrace = waitingForSaved && lastLive.id === selectedId
+    ? lastLive.trace ?? liveTrace
+    : liveTrace;
+  if (lastLive.id !== selectedId || lastLive.trace !== fallbackTrace) {
+    setLastLive({ id: selectedId, trace: fallbackTrace });
+  }
   const { isAuthenticated } = useConvexAuth();
   const sessionHost = useHostSnapshotForSession(convexSession?.id ?? null);
   const targetHost = useHostSnapshotForHost(
@@ -586,7 +596,7 @@ export function SwarmLiveStreamPane({
           ) : null}
           {isStreaming || persisted.loading ? (
             <Loader2
-              className="size-3 animate-spin text-muted-foreground"
+              className="size-3 animate-spin motion-reduce:animate-none text-muted-foreground"
               aria-hidden
             />
           ) : (
