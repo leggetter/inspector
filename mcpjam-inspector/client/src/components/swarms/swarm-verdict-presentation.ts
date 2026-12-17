@@ -78,7 +78,9 @@ export function sessionStatusPresentation(
   const execution = swarmAttemptExecution(outcome, verdict, errorCode);
   const { label, Icon } = executionDisplay[execution];
   if (execution === "pending" || execution === "running") {
-    return { label, execution, executionLabel: label, grade: null, Icon };
+    const iconClassName =
+      execution === "running" ? "animate-spin motion-reduce:animate-none" : undefined;
+    return { label, execution, executionLabel: label, grade: null, Icon, iconClassName };
   }
   if (execution === "canceled") {
     return {

@@ -169,7 +169,11 @@ export function SwarmHostCell({
   selected: boolean;
   onSelect: () => void;
 }) {
-  const { label, Icon } = sessionStatusPresentation(outcome, verdict, errorCode);
+  const { label, Icon, iconClassName } = sessionStatusPresentation(
+    outcome,
+    verdict,
+    errorCode,
+  );
   return (
     <button
       type="button"
@@ -202,7 +206,10 @@ export function SwarmHostCell({
       <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
         #{sessionIndex + 1}
       </span>
-      <Icon className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+      <Icon
+        className={cn("size-3 shrink-0 text-muted-foreground", iconClassName)}
+        aria-hidden
+      />
       <span className="font-semibold text-muted-foreground">{label}</span>
     </button>
   );
@@ -602,6 +609,11 @@ export function SwarmLiveStreamPane({
               attempt?.errorMessage ?? live?.errorMessage,
               errorCode,
               providerLabelForModelId(convexSession?.modelId),
+              Math.max(
+                displayTrace?.messages?.length ?? 0,
+                convexSession?.messageCount ?? 0,
+              ),
+              hasReplay ? "session-with-replay" : "session",
             )}
           />
         </div>

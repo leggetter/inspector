@@ -684,7 +684,11 @@ describe("NewSwarmRunningStep — session stream pane", () => {
     );
     const error = screen.getByTestId("swarm-live-pane-failure");
     expect(error).toHaveTextContent("App view unavailable");
-    expect(error).toHaveTextContent("could no longer access the MCP App view");
+    expect(error).toHaveTextContent(
+      "The session lost access to the MCP App view. Copy the error details for support.",
+    );
+    expect(error).not.toHaveTextContent("Open Replay");
+    expect(screen.getByTestId("error-card-copy")).toBeInTheDocument();
     expect(screen.getByTestId("swarm-live-pane")).toHaveTextContent(
       "Execution failed · Not graded",
     );
@@ -999,7 +1003,7 @@ describe("NewSwarmRunningStep — session stream pane", () => {
           chatSessionId: null,
           status: "failed" as const,
           errorCode: "host_worker_failed",
-          errorMessage: "Backend dependency unavailable",
+          errorMessage: "Error: View is unavailable",
         },
       ],
     };
@@ -1026,7 +1030,9 @@ describe("NewSwarmRunningStep — session stream pane", () => {
         "Swarm failed",
       ),
     );
-    expect(screen.getByTestId("new-swarm-running-failure")).toBeInTheDocument();
+    expect(screen.getByTestId("new-swarm-running-failure")).toHaveTextContent(
+      "Select a failed session to see its error details.",
+    );
   });
 
   it.each(["provider", "account"] as const)(

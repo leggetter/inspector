@@ -106,7 +106,7 @@ export function SwarmConversationRail({
             )}
           >
             {execution === "running" && (
-              <Icon aria-hidden className="motion-safe:animate-spin" />
+              <Icon aria-hidden className={status.iconClassName} />
             )}
             {showGrade ? grade : executionLabel}
           </Badge>
