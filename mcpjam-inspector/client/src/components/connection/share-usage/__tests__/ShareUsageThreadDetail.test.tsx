@@ -417,8 +417,17 @@ describe("ShareUsageThreadDetail", () => {
     } as Response);
     try {
       mockThreadState.messagesBlobUrl = signedLink(1_800_000_000);
+      const onBack = vi.fn();
       const { rerender } = render(
-        <ShareUsageThreadDetail threadId="thread-1" />,
+        <ShareUsageThreadDetail
+          threadId="thread-1"
+          headerTitle="Transcript"
+          headerLeading={
+            <button type="button" onClick={onBack}>
+              Back to sessions
+            </button>
+          }
+        />,
       );
       expect(
         await screen.findByText(SAVED_CONVERSATION_LOAD_ERROR),
@@ -428,6 +437,11 @@ describe("ShareUsageThreadDetail", () => {
         "Failed to load thread messages:",
         expect.objectContaining({ message: "Failed to fetch messages: 503" }),
       );
+      expect(screen.getByRole("heading", { name: "Transcript" })).toBeVisible();
+      await userEvent.click(
+        screen.getByRole("button", { name: "Back to sessions" }),
+      );
+      expect(onBack).toHaveBeenCalledOnce();
 
       mockThreadState.messagesBlobUrl = signedLink(1_800_003_600);
       rerender(<ShareUsageThreadDetail threadId="thread-1" />);
@@ -1943,6 +1957,11 @@ describe("ShareUsageThreadDetail — a swarm session that never ran", () => {
       render(<ShareUsageThreadDetail threadId="thread-1" />);
 
       expect(await screen.findByText("Canceled · Not graded")).toBeVisible();
+      const emptyState = screen.queryByText(
+        "No messages to display for this canceled session.",
+      );
+      if (hasTranscript) expect(emptyState).toBeNull();
+      else expect(emptyState).toBeVisible();
       expect(screen.queryByTestId("swarm-session-attempt-failure")).toBeNull();
       expect(screen.queryByTestId("swarm-session-not-run-reason")).toBeNull();
       expect(screen.queryByRole("button", { name: "Grade" })).toBeNull();
