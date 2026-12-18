@@ -42,6 +42,26 @@ describe("SwarmConversationRail", () => {
     expect(screen.getByText("Sonnet").closest("[data-slot=badge]")).toBeInTheDocument();
   });
 
+  it("shows a recorded pass alongside a later execution failure", () => {
+    const verdict = deriveSwarmSessionVerdict({
+      attempt: { status: "failed" }, hasTranscript: true,
+      rubric: [], criteria: null,
+      goalScore: { status: "completed", passed: true },
+      judge: { automatic: true, role: "advisory" },
+      grading: { state: "settled" },
+    });
+    render(
+      <SwarmConversationRail
+        slot={{ ...slot, view: { outcome: "failed", verdict } }}
+        column={{ label: "Claude" }}
+        hostLabel="Claude" onSelect={() => {}}
+      />,
+    );
+    expect(screen.getByText("Execution failed")).toHaveClass("bg-destructive/15");
+    expect(screen.getByText("Goal met")).toHaveClass("bg-success/15");
+    expect(screen.getByRole("button")).toHaveAccessibleName(/Execution failed.*Goal met/);
+  });
+
   it("uses a red badge when grading fails after execution finishes", () => {
     const verdict = deriveSwarmSessionVerdict({
       attempt: { status: "succeeded" }, hasTranscript: true,

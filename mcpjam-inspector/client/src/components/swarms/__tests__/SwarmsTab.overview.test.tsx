@@ -323,6 +323,10 @@ vi.mock("convex/react", () => {
         return personasData;
       case "hosts:listHosts":
         return [{ hostId: "host-1", name: "Host One" }];
+      case "journeys:getJourney": {
+        const { journeyRefId } = args as { journeyRefId: string };
+        return { name: `Planned ${journeyRefId}`, goal: "Verify the tool", personaRefId: "p1" };
+      }
       case "journeyRuns:getSwarmOverview":
         if (overviewThrows) {
           throw new Error("Could not find public function getSwarmOverview");

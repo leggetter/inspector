@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { JourneyHostLogoMark } from "./journey-host-logo";
 import { SwarmModelPill } from "./swarm-model-pill";
 import { SwarmPersonaPill } from "./swarm-persona-pill";
-import { sessionStatusPresentation } from "./swarm-verdict-presentation";
+import { sessionStatusPresentation, type SwarmGradeKey } from "./swarm-verdict-presentation";
 
 export const conversationRailClass =
   "flex min-w-0 max-w-56 flex-[1_1_11.5rem] items-start gap-2 rounded-lg border bg-card px-2.5 py-2.5 text-card-foreground";
@@ -22,13 +22,13 @@ export const swarmRunStatusTone = {
   stopped: "border-border bg-muted text-card-foreground",
 };
 
-const gradeTone: Readonly<Partial<Record<string, string>>> = {
-  "Goal met": "border-success/30 bg-success/15 text-[color:color-mix(in_oklab,var(--success)_45%,var(--card-foreground))]",
-  "Goal not met": swarmRunStatusTone.rate_limited,
-  "Grading failed": swarmRunStatusTone.failed,
-  "Grading unavailable": swarmRunStatusTone.succeeded,
-  Inconclusive: swarmRunStatusTone.rate_limited,
-  Grading: swarmRunStatusTone.running,
+const gradeTone: Record<SwarmGradeKey, string> = {
+  passed: "border-success/30 bg-success/15 text-[color:color-mix(in_oklab,var(--success)_45%,var(--card-foreground))]",
+  failed: swarmRunStatusTone.rate_limited,
+  gradingFailed: swarmRunStatusTone.failed,
+  unavailable: swarmRunStatusTone.succeeded,
+  inconclusive: swarmRunStatusTone.rate_limited,
+  grading: swarmRunStatusTone.running,
 };
 
 export function SwarmConversationRail({
@@ -57,8 +57,11 @@ export function SwarmConversationRail({
 }) {
   const { outcome, verdict, errorCode } = slot.view;
   const status = sessionStatusPresentation(outcome, verdict, errorCode);
-  const { execution, executionLabel, grade, Icon } = status;
-  const showGrade = execution === "succeeded" && grade && grade !== "Not graded";
+  const { execution, executionLabel, grade, gradeKey, Icon } = status;
+  const showGrade = gradeKey && (
+    execution === "succeeded" ||
+    (execution === "failed" && (gradeKey === "passed" || gradeKey === "failed"))
+  );
   const modelSuffix = column.detail ? ` · ${column.detail}` : "";
   const clientLabel = modelSuffix && column.label.endsWith(modelSuffix)
     ? column.label.slice(0, -modelSuffix.length)
@@ -98,18 +101,19 @@ export function SwarmConversationRail({
         </Badge>
         {column.detail && <SwarmModelPill label={column.detail} />}
         <span className="mt-1 flex w-full flex-wrap items-end justify-between gap-x-2 gap-y-1">
-          <Badge
-            variant="outline"
-            className={cn(
-              "gap-1 font-normal",
-              (showGrade && gradeTone[grade]) || swarmRunStatusTone[execution],
-            )}
-          >
-            {execution === "running" && (
-              <Icon aria-hidden className={status.iconClassName} />
-            )}
-            {showGrade ? grade : executionLabel}
-          </Badge>
+          {(!showGrade || execution !== "succeeded") && (
+            <Badge variant="outline" className={cn("gap-1 font-normal", swarmRunStatusTone[execution])}>
+              {execution === "running" && (
+                <Icon aria-hidden className={status.iconClassName} />
+              )}
+              {executionLabel}
+            </Badge>
+          )}
+          {showGrade && (
+            <Badge variant="outline" className={cn("font-normal", gradeTone[gradeKey])}>
+              {grade}
+            </Badge>
+          )}
           <span className="ml-auto text-[11px] tabular-nums text-muted-foreground">
             Attempt {slot.sessionIndex + 1}
           </span>
